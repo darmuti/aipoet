@@ -1,3 +1,4 @@
+import logging
 import os
 
 import streamlit as st
@@ -5,6 +6,8 @@ from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 from openai import APIError
 
+
+logger = logging.getLogger(__name__)
 
 load_dotenv()
 st.set_page_config(page_title="인공지능 시인", page_icon="✒️")
@@ -31,7 +34,13 @@ if submitted:
                     ("human", topic),
                 ])
             st.session_state["poem"] = response.content
-        except APIError:
+        except APIError as error:
+            logger.warning(
+                "Poem generation failed (%s, status=%s, code=%s)",
+                type(error).__name__,
+                getattr(error, "status_code", None),
+                error.code,
+            )
             st.error("시를 생성하지 못했습니다. 잠시 후 다시 시도해 주세요.")
 
 if "poem" in st.session_state:
